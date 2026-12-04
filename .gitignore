@@ -1,0 +1,9 @@
+# Python / testing / lint caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# OS / editor noise
+.DS_Store

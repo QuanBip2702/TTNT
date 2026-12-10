@@ -283,11 +283,9 @@ def test_batch_mode_uses_distinct_high_contrast_path_color():
     gui.use_generator_mode = False
     gui.start_solver()
 
-    # Reveal full path and settle animation
+    # Reveal full path and draw
     gui.path_reveal_start = time.time() - 10.0
     gui.update_path_reveal()
-    old_t = time.time() - 1.0
-    gui.anim_path_time = {c: old_t for c in gui.reveal_path}
     gui.draw_grid()
 
     mid_cell = next(c for c in gui.reveal_path if c not in (gui.start, gui.goal))
@@ -343,12 +341,7 @@ def test_greedy_explores_fewer_nodes_than_bfs_and_handles_trap():
         assert gen_v == v_g
         assert gen_res["path"] == p_g
 
-    assert s.run_greedy(start, goal)[2] == s.solve(start, goal, mode="greedy")[2]
-    gv, gres = _consume_generator(s.solve_greedy_generator(start, goal))
-    assert gv == s.run_greedy(start, goal)[0]
-    assert gres["path"] == s.run_greedy(start, goal)[2]
-
-    # Dead-end wall trap: graph search with closed must find detour without looping
+    # Verify dead-end wall trap: graph search with closed/seen must find detour without looping
     trap_grid = [
         [0, 0, 1, 0],
         [0, 0, 1, 0],

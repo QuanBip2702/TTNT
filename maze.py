@@ -80,13 +80,14 @@ class Maze:
         self._reset([[TERRAIN_WALL if random.random() < density else TERRAIN_FREE for _ in range(self.cols)] for _ in range(self.rows)])
 
     def generate_weighted_terrain(self):
-        """Sinh bản đồ đa địa hình (đường, cỏ x3, bùn x6, tường) để so sánh thuật toán."""
+        """Sinh bản đồ đa địa hình (đường, cỏ x3, bùn x6, tường)."""
         rows, cols, mid_r = self.rows, self.cols, self.rows // 2
         grid = [[TERRAIN_FREE] * cols for _ in range(rows)]
         for val, dr, c1, c2 in ((TERRAIN_ROUGH, 6, cols // 4, (3 * cols) // 4), (TERRAIN_MUD, 3, cols // 3, (2 * cols) // 3)):
-            if c1 < c2 and cols >= 6:
+            a, b = max(2, c1), min(cols - 2, c2)
+            if a < b and cols >= 6:
                 for r in range(max(1, mid_r - dr), min(rows - 1, mid_r + dr + 1)):
-                    grid[r][max(2, c1):min(cols - 2, c2)] = [val] * max(0, min(cols - 2, c2) - max(2, c1))
+                    grid[r][a:b] = [val] * (b - a)
         for r in range(2, rows - 2):
             if abs(r - mid_r) in (5, 8) and cols >= 10:
                 grid[r][cols // 4 - 1] = grid[r][(3 * cols) // 4] = TERRAIN_WALL

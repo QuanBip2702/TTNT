@@ -11,7 +11,7 @@ TERRAIN_COST = {0: 1, 2: 3, 3: 6}
 
 
 class Solver:
-    """Pathfinding solver supporting BFS, DFS, and Greedy (GBFS) with 4/8-dir and checkpoints."""
+    """Unified pathfinding solver supporting BFS, DFS, and Greedy (GBFS)."""
 
     def __init__(self, grid: list[list[int]]):
         self.grid = grid
@@ -26,16 +26,6 @@ class Solver:
 
     def cell_cost(self, r: int, c: int) -> int:
         return TERRAIN_COST.get(self.grid[r][c], 1)
-
-    def neighbors(self, cell: Cell, allow_diagonal: bool = False):
-        r, c = cell
-        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            if self.is_free(r + dr, c + dc):
-                yield (r + dr, c + dc)
-        if allow_diagonal:
-            for dr, dc in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
-                if self.is_free(r + dr, c + dc) and self.is_free(r + dr, c) and self.is_free(r, c + dc):
-                    yield (r + dr, c + dc)
 
     @staticmethod
     def manhattan(a: Cell, b: Cell) -> int:
@@ -78,28 +68,15 @@ class Solver:
         cards = (-w, w, -1, 1)
         diags = ((-w - 1, -w, -1), (-w + 1, -w, 1), (w - 1, w, -1), (w + 1, w, 1)) if allow_diagonal else ()
 
-        if mode == "bfs":
-            seen[s_idx] = 1
-            touched, q = [s_idx], deque([s_idx])
-            while q:
-                cur = q.popleft()
-                visited_idx.append(cur)
-                if cur == g_idx:
-                    found = True
-                    break
-                for off in cards:
-                    nb = cur + off
-                    if not flat[nb] and not seen[nb]:
-                        seen[nb], parent_idx[nb] = 1, cur
-                        touched.append(nb)
-                        q.append(nb)
-                for d, a, b in diags:
-                    nb = cur + d
-                    if not flat[nb] and not flat[cur + a] and not flat[cur + b] and not seen[nb]:
-                        seen[nb], parent_idx[nb] = 1, cur
-                        touched.append(nb)
-                        q.append(nb)
-        elif mode == "dfs":
+        def _adj(cur: int):
+            for off in cards:
+                if not flat[cur + off] and not seen[cur + off]:
+                    yield cur + off
+            for d, a, b in diags:
+                if not flat[cur + d] and not flat[cur + a] and not flat[cur + b] and not seen[cur + d]:
+                    yield cur + d
+
+        if mode == "dfs":
             touched, stack = [], [(s_idx, -1)]
             while stack:
                 cur, prev = stack.pop()
@@ -111,39 +88,27 @@ class Solver:
                 if cur == g_idx:
                     found = True
                     break
-                for d, a, b in reversed(diags):
-                    nb = cur + d
-                    if not flat[nb] and not flat[cur + a] and not flat[cur + b] and not seen[nb]:
-                        stack.append((nb, cur))
-                for off in (1, -1, w, -w):
-                    nb = cur + off
-                    if not flat[nb] and not seen[nb]:
-                        stack.append((nb, cur))
+                for nb in reversed(tuple(_adj(cur))):
+                    stack.append((nb, cur))
         else:
-            gr1, gc1 = goal[0] + 1, goal[1] + 1
+            is_bfs, gr1, gc1 = mode == "bfs", goal[0] + 1, goal[1] + 1
             seen[s_idx] = 1
-            h0 = self.octile(start, goal) if allow_diagonal else float(self.manhattan(start, goal))
-            touched, pq = [s_idx], [(h0, s_idx)]
-            while pq:
-                _, cur = heappop(pq)
+            h0 = 0.0 if is_bfs else (self.octile(start, goal) if allow_diagonal else float(self.manhattan(start, goal)))
+            touched, frontier = [s_idx], deque([s_idx]) if is_bfs else [(h0, s_idx)]
+            while frontier:
+                cur = frontier.popleft() if is_bfs else heappop(frontier)[1]
                 visited_idx.append(cur)
                 if cur == g_idx:
                     found = True
                     break
-                for off in cards:
-                    nb = cur + off
-                    if not flat[nb] and not seen[nb]:
-                        seen[nb], parent_idx[nb] = 1, cur
-                        touched.append(nb)
+                for nb in _adj(cur):
+                    seen[nb], parent_idx[nb] = 1, cur
+                    touched.append(nb)
+                    if is_bfs:
+                        frontier.append(nb)
+                    else:
                         dr, dc = abs(nb // w - gr1), abs(nb % w - gc1)
-                        heappush(pq, ((max(dr, dc) + (SQRT2 - 1.0) * min(dr, dc)) if allow_diagonal else float(dr + dc), nb))
-                for d, a, b in diags:
-                    nb = cur + d
-                    if not flat[nb] and not flat[cur + a] and not flat[cur + b] and not seen[nb]:
-                        seen[nb], parent_idx[nb] = 1, cur
-                        touched.append(nb)
-                        dr, dc = abs(nb // w - gr1), abs(nb % w - gc1)
-                        heappush(pq, (max(dr, dc) + (SQRT2 - 1.0) * min(dr, dc), nb))
+                        heappush(frontier, ((max(dr, dc) + (SQRT2 - 1.0) * min(dr, dc)) if allow_diagonal else float(dr + dc), nb))
 
         visited_order = [(i // w - 1, i % w - 1) for i in visited_idx]
         parent = {(i // w - 1, i % w - 1): (None if parent_idx[i] == -1 else (parent_idx[i] // w - 1, parent_idx[i] % w - 1)) for i in touched}
@@ -181,24 +146,6 @@ class Solver:
         ms = round((time.perf_counter() - t0) * 1000, 3)
         yield from visited_order
         return {"visited_order": visited_order, "parent": parent, "path": path, "visited_count": len(visited_order), "time_ms": ms, "total_cost": round(self.path_cost(path), 2)}
-
-    def solve_bfs_generator(self, start: Cell, goal: Cell):
-        return self._as_gen(start, goal, "bfs")
-
-    def solve_dfs_generator(self, start: Cell, goal: Cell):
-        return self._as_gen(start, goal, "dfs")
-
-    def solve_greedy_generator(self, start: Cell, goal: Cell):
-        return self._as_gen(start, goal, "greedy")
-
-    def run_bfs(self, start: Cell, goal: Cell):
-        return self._run_core(start, goal, "bfs")
-
-    def run_dfs(self, start: Cell, goal: Cell):
-        return self._run_core(start, goal, "dfs")
-
-    def run_greedy(self, start: Cell, goal: Cell):
-        return self._run_core(start, goal, "greedy")
 
     def solve(self, start: Cell, goal: Cell, mode: str = "bfs", as_generator: bool = False, allow_diagonal: bool = False, checkpoints: list[Cell] | None = None):
         """Run pathfinding in generator or batch mode for bfs/dfs/greedy."""

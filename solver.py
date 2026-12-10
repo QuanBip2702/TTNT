@@ -77,19 +77,20 @@ class Solver:
                     yield cur + d
 
         if mode == "dfs":
-            touched, stack = [], [(s_idx, -1)]
+            stack, touched = [s_idx], [s_idx]
             while stack:
-                cur, prev = stack.pop()
+                cur = stack.pop()
                 if seen[cur]:
                     continue
-                seen[cur], parent_idx[cur] = 1, prev
-                touched.append(cur)
+                seen[cur] = 1
                 visited_idx.append(cur)
                 if cur == g_idx:
                     found = True
                     break
-                for nb in reversed(tuple(_adj(cur))):
-                    stack.append((nb, cur))
+                for nb in _adj(cur):
+                    parent_idx[nb] = cur
+                    touched.append(nb)
+                    stack.append(nb)
         else:
             is_bfs, gr1, gc1 = mode == "bfs", goal[0] + 1, goal[1] + 1
             seen[s_idx] = 1

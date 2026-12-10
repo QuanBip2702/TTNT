@@ -165,9 +165,9 @@ Mini Project đã hoàn thành đầy đủ yêu cầu của học phần `CSE30
 
 | STT | Họ và tên | MSSV | Nhiệm vụ đảm nhận | Mức độ đóng góp |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | *(Thành viên 1)* | `...` | Mô hình hóa PEAS, cài đặt `Maze` & `Solver` (BFS, DFS, Greedy) | `...%` |
-| 2 | *(Thành viên 2)* | `...` | Giao diện Pygame, trực quan hóa đa địa hình, tối ưu hiệu năng | `...%` |
-| 3 | *(Thành viên 3)* | `...` | Thiết kế bộ test `pytest`, chạy thực nghiệm, tổng hợp báo cáo & slide | `...%` |
+| 1 | **Thành** | `...` | Mô hình hóa PEAS, dữ liệu lưới trọng số (`Maze`) và thuật toán **BFS** | **34%** |
+| 2 | **Quân** | `...` | Giao diện Pygame (`GUI`), tối ưu hiển thị, chạy Demo và thuật toán **DFS** | **33%** |
+| 3 | **Minh** | `...` | Thuật toán **Greedy (GBFS)** + Heuristic Manhattan/Octile, bộ test `pytest`, thực nghiệm & tổng hợp báo cáo | **33%** |
 
 ## TÀI LIỆU THAM KHẢO
 1. Slide bài giảng học phần Trí tuệ nhân tạo (`L1-Gioi-thieu.pdf`, `L2-Tac-tu.pdf`, `L3-Tim-kiem-co-ban.pdf`) và Đề cương chi tiết `CSE3050`, Trường Đại học Việt Nhật – ĐHQGHN.

@@ -1,177 +1,175 @@
-# BÁO CÁO MINI PROJECT
-## Môn học: Cấu trúc dữ liệu và Giải thuật (CTDL&GT)
+# BÁO CÁO MINI PROJECT — MÔN TRÍ TUỆ NHÂN TẠO (CSE3050)
 
-**Tên chủ đề:** Trực quan hóa các thuật toán tìm đường trong mê cung (*Maze Pathfinding Visualizer*)  
-**Ngôn ngữ & Thư viện:** Python 3, Pygame  
-**Mã nguồn dự án:** [maze.py](./maze.py), [solver.py](./solver.py), [main.py](./main.py)
-
----
-
-## CHƯƠNG 1. GIỚI THIỆU ĐỀ TÀI
-
-### 1.1. Đặt vấn đề và Bài toán cần giải quyết
-Bài toán tìm đường đi (*Pathfinding*) trên không gian lưới 2 chiều là một trong những bài toán kinh điển và có tính ứng dụng cao trong khoa học máy tính (điều hướng robot, bản đồ số, trí tuệ nhân tạo trong trò chơi, định tuyến mạng).
-
-Phát biểu bài toán:
-* Cho một bản đồ mê cung biểu diễn dưới dạng ma trận lưới kích thước $R \times C$ (mặc định $25 \times 35$ ô).
-* Mỗi ô $(r, c)$ mang một trong hai trạng thái: **ô đường đi (`0`)** hoặc **ô tường/chướng ngại vật (`1`)**.
-* Cho trước điểm xuất phát `Start` $= (r_s, c_s)$ và điểm đích `Goal` $= (r_g, c_g)$ đều là ô đường đi.
-* Từ một ô, tác nhân được phép di chuyển sang tối đa 4 ô lân cận theo chiều ngang hoặc dọc (lên, xuống, trái, phải) nếu ô đó nằm trong biên và không phải tường.
-* **Yêu cầu:** Tìm một đường đi hợp lệ từ `Start` đến `Goal` bằng các thuật toán **BFS**, **DFS**, **Dijkstra** và **A\***, đồng thời trực quan hóa từng bước duyệt để đo lường và so sánh hiệu năng (số ô đã duyệt, độ dài đường đi, thời gian thực thi).
-
-### 1.2. Nội dung thực hiện
-Dự án được xây dựng gồm 3 phần chính:
-1. **Mô hình hóa và sinh mê cung (`Maze`):** Thiết lập lưới 2D, kiểm tra tính hợp lệ của tọa độ và cài đặt các phương thức tạo bản đồ (thuật toán Prim ngẫu nhiên, sinh tường theo mật độ xác suất, lưới trống, đặt/xóa tường thủ công).
-2. **Cài đặt bộ giải thuật tìm đường (`Solver`):** Cài đặt 4 thuật toán (BFS, DFS, Dijkstra, A\*) với hai chế độ chạy song song: **Generator** (trả về từng bước bằng `yield` phục vụ hoạt ảnh) và **Batch** (chạy một lần trả về kết quả tức thì).
-3. **Giao diện đồ họa tương tác (`GUI`):** Sử dụng thư viện `pygame` để vẽ lưới, hiệu ứng chuyển màu, hoạt ảnh đường đi, bảng điều khiển thông tin và bảng thống kê so sánh kết quả giữa các thuật toán.
-
-### 1.3. Ý nghĩa của đề tài
-* **Về mặt học thuật:** Giúp người học nắm vững bản chất của các cấu trúc dữ liệu cốt lõi như **Hàng đợi (`deque`)**, **Ngăn xếp (`list`)**, **Hàng đợi ưu tiên (`heapq`)**, **Bảng băm (`dict`, `set`)** và **Mảng 2 chiều**, thấy rõ cách cấu trúc dữ liệu quyết định hành vi duyệt đồ thị của từng thuật toán.
-* **Về mặt trực quan hóa:** Biến các khái niệm trừu tượng (duyệt theo lớp, quay lui, lan truyền chi phí, hàm heuristic) thành hình ảnh động trực quan, giúp dễ dàng nhận ra sự khác biệt giữa tìm kiếm mù (*uninformed search*) và tìm kiếm có thông tin (*informed search*).
+**Trường Đại học Việt Nhật – Đại học Quốc gia Hà Nội**  
+**Học phần:** Trí tuệ nhân tạo (`CSE3050`) — Giảng viên: TS. Bùi Huy Kiên  
+**Tên chủ đề:** *Mô phỏng và so sánh tìm kiếm mù (BFS, DFS) với tìm kiếm có thông tin (Greedy Best-First Search) trên bản đồ đa địa hình, 8 hướng và đa điểm trung gian*  
+**Nhóm thực hiện:** Nhóm `...` *(Điền họ tên & MSSV các thành viên tại Phụ lục A)*  
+**Mã nguồn & Hướng dẫn:** [main.py](./main.py), [maze.py](./maze.py), [solver.py](./solver.py), [README.md](./README.md)
 
 ---
 
-## CHƯƠNG 2. DỮ LIỆU VÀ CÁCH THU THẬP / SINH DỮ LIỆU
+## CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI & PHÁT BIỂU BÀI TOÁN
 
-### 2.1. Mô tả cấu trúc dữ liệu sử dụng
-Dự án không sử dụng tập dữ liệu tĩnh từ tệp bên ngoài (CSV/JSON) mà sử dụng **dữ liệu cấu trúc lưới được biểu diễn trực tiếp trong bộ nhớ**:
+### 1.1. Tên chủ đề, Nội dung thực hiện và Ý nghĩa
+* **Tên chủ đề:** Mô phỏng và đánh giá thực nghiệm các thuật toán tìm kiếm trên không gian trạng thái (**BFS**, **DFS** và **Greedy Best-First Search**) cho bài toán điều hướng đa địa hình, 8 hướng và đa điểm trung gian.
+* **Nội dung thực hiện:**
+  1. Mô hình hóa tác tử điều hướng theo khung **PEAS** và phát biểu bài toán tìm kiếm trạng thái đơn gồm 4 thành phần (theo bài giảng Chương 2 & Chương 3).
+  2. Xây dựng môi trường lưới 2D có **trọng số địa hình** (đường bằng, cỏ, bùn/kẹt xe, tường) và bộ sinh dữ liệu bản đồ tự động (`generate_prim`, `generate_weighted_terrain`, `generate_empty`, `generate_random`).
+  3. Cài đặt **3 thuật toán** trọng tâm (`BFS`, `DFS`, `Greedy Best-First Search`) hỗ trợ cả **4 hướng / 8 hướng** (không cắt góc) và **đi qua nhiều điểm trung gian (Checkpoints)**.
+  4. Xây dựng giao diện trực quan bằng Pygame hiển thị hoạt ảnh từng bước, bảng so sánh chỉ số (`visited`, `path_len`, `cost`, `time_ms`) và bộ kiểm thử tự động `pytest`.
+* **Ý nghĩa:**
+  * **Học thuật:** Trực quan hóa sự khác biệt giữa **tìm kiếm mù** (*BFS, DFS*) và **tìm kiếm heuristic** (*Greedy Best-First Search*) về số nút phải duyệt, tốc độ tìm đích và tính tối ưu đường đi.
+  * **Thực tiễn:** Mô phỏng bài toán điều hướng cho robot hoặc tác nhân di chuyển trên địa hình thực tế có chướng ngại vật, bề mặt cản khác nhau và nhiều điểm dừng bắt buộc.
 
-| Thành phần | Kiểu dữ liệu | Ý nghĩa |
-| :--- | :--- | :--- |
-| `grid` | `List[List[int]]` | Ma trận $25 \times 35$ (`ROWS = 25, COLS = 35`), giá trị `0` là đường đi, `1` là tường. |
-| `start`, `goal` | `Tuple[int, int]` | Tọa độ `(hàng, cột)` của điểm xuất phát và điểm đích. |
-| `visited_order` | `List[Tuple[int, int]]` | Danh sách các ô theo đúng thứ tự thuật toán đã mở rộng/duyệt qua. |
-| `parent` | `Dict[Cell, Optional[Cell]]` | Bảng băm lưu cha của mỗi ô để truy vết ngược đường đi từ `goal` về `start`. |
-| `path` | `List[Tuple[int, int]]` | Danh sách các ô tạo thành đường đi hoàn chỉnh từ `start` đến `goal`. |
+### 1.2. Mô tả Tác tử & Môi trường theo PEAS (Chương 2)
 
-### 2.2. Nguồn và Cách tạo dữ liệu
-Dữ liệu đầu vào được tạo ra theo 2 cơ chế kết hợp:
-1. **Sinh dữ liệu tự động (Procedural Generation):**
-   * **Thuật toán Prim ngẫu nhiên (`Maze.generate_prim`):** Khởi tạo toàn bộ lưới là tường (`1`), chọn ngẫu nhiên một ô mở (`0`), sau đó duy trì danh sách các ô tường biên và mở dần những ô chỉ có đúng `1` ô hàng xóm đang mở. Cách này tạo ra mê cung liên thông, có nhiều ngã rẽ và ngõ cụt, rất phù hợp để kiểm chứng khả năng tìm đường của các thuật toán.
-   * **Sinh ngẫu nhiên theo mật độ (`Maze.generate_random`):** Mỗi ô có xác suất `density = 0.28` trở thành tường.
-   * **Lưới trống (`Maze.generate_empty`):** Toàn bộ các ô đều có giá trị `0`.
-2. **Dữ liệu tương tác từ người dùng (Interactive Input):**
-   * Người dùng nhấp chuột trái trực tiếp lên lưới để thêm hoặc xóa tường (`Maze.toggle_wall`).
-   * Người dùng nhấn phím `S` hoặc `G` rồi click chuột để chỉ định vị trí `Start` và `Goal` tùy ý (`is_valid_cell` kiểm tra ô không vượt biên và không trùng tường).
+| Thành phần PEAS | Mô tả trong hệ thống |
+| :--- | :--- |
+| **P** (*Performance* – Độ đo hiệu năng) | Số ô phải duyệt (`visited_count`), thời gian tìm kiếm (`time_ms`), số bước đi (`path_len`) và tổng chi phí địa hình (`path_cost`). |
+| **E** (*Environment* – Môi trường) | Lưới bản đồ 2D kích thước $25 \times 35$ gồm đường bằng (`x1`), cỏ (`x3`), bùn/kẹt xe (`x6`), tường cản và các điểm trung gian (`Checkpoints`). |
+| **A** (*Actuators* – Bộ phận hoạt động) | Lệnh di chuyển sang 4 ô kề hoặc 8 ô lân cận (lên, xuống, trái, phải và 4 hướng chéo hợp lệ). |
+| **S** (*Sensors* – Bộ phận cảm biến) | Quan sát tọa độ hiện tại của tác tử, bản đồ địa hình, vị trí vật cản, các `Checkpoints` và điểm đích `Goal`. |
 
----
+* **Phân loại môi trường (theo `L2-Tac-tu.pdf`):** Quan sát hoàn toàn (*Fully observable*), Xác định (*Deterministic*), Tuần tự (*Sequential*), Tĩnh trong lúc lập kế hoạch (*Static*), Rời rạc (*Discrete*) và Đơn tác tử (*Single agent*).
 
-## CHƯƠNG 3. CƠ SỞ LÝ THUYẾT VÀ GIẢI THUẬT
-
-### 3.1. Mô hình hóa lưới thành đồ thị
-Mê cung kích thước $R \times C$ được mô hình hóa thành đồ thị vô hướng không trọng số $G = (V, E)$:
-* Tập đỉnh $V$: gồm các ô $(r, c)$ thỏa mãn $0 \le r < R$, $0 \le c < C$ và `grid[r][c] == 0`.
-* Tập cạnh $E$: tồn tại cạnh nối giữa $(r, c)$ và $(r', c')$ nếu cả hai đều thuộc $V$ và khoảng cách Manhattan giữa chúng bằng $1$ (4 hướng: lên `(-1, 0)`, xuống `(1, 0)`, trái `(0, -1)`, phải `(0, 1)`).
-* Do đồ thị có bậc tối đa của mỗi đỉnh là $4$, số cạnh $|E| \le 4|V|$, tức $O(|V|)$.
-
-### 3.2. Thuật toán tìm kiếm theo chiều rộng (BFS)
-* **Nguyên lý:** Xuất phát từ `start`, BFS thăm tất cả các đỉnh ở khoảng cách $1$, rồi đến khoảng cách $2$, $3$, ... theo từng lớp đồng tâm.
-* **Cấu trúc dữ liệu:** Sử dụng **Hàng đợi FIFO** (`collections.deque`) để lưu các đỉnh chờ mở rộng, kết hợp `visited_set` (`set`) để tránh thăm lặp và `parent` (`dict`) để lưu vết.
-* **Tính chất:** Do trọng số mỗi bước bằng $1$, BFS **luôn đảm bảo tìm được đường đi ngắn nhất** ngay lần đầu tiên chạm tới `goal`.
-* **Độ phức tạp:** Thời gian $O(|V| + |E|) = O(R \cdot C)$; Không gian $O(|V|)$.
-
-### 3.3. Thuật toán tìm kiếm theo chiều sâu (DFS)
-* **Nguyên lý:** Xuất phát từ `start`, DFS đi sâu hết mức có thể dọc theo một nhánh cho tới khi gặp ngõ cụt hoặc đích, sau đó mới quay lui (*backtrack*) sang nhánh khác.
-* **Cấu trúc dữ liệu:** Sử dụng **Ngăn xếp LIFO** (`list` với `append` và `pop`). Trong mã nguồn [solver.py](./solver.py), danh sách hàng xóm được đảo ngược (`reversed(neighs)`) trước khi đẩy vào stack để thứ tự lấy ra khớp với thứ tự hướng trực quan (lên, xuống, trái, phải).
-* **Tính chất:** Không đảm bảo tìm được đường đi ngắn nhất nếu mê cung có nhiều đường nối (có chu trình); thường phải duyệt nhiều ô ngõ cụt trước khi gặp đích.
-* **Độ phức tạp:** Thời gian $O(|V| + |E|) = O(R \cdot C)$; Không gian $O(|V|)$.
-
-### 3.4. Thuật toán Dijkstra
-* **Nguyên lý:** Duy trì chi phí đường đi ngắn nhất tạm thời $g(n)$ từ `start` đến mỗi đỉnh $n$, luôn chọn mở rộng đỉnh chưa đóng (`closed`) có giá trị $g(n)$ nhỏ nhất.
-* **Cấu trúc dữ liệu:** Sử dụng **Min-Heap** (`heapq`) lưu các cặp `(cost, cell)`, kết hợp `gscore` (`dict`) và `closed` (`set`).
-* **Tính chất:** Luôn tìm được đường đi ngắn nhất. Trên lưới có trọng số cạnh đồng nhất bằng $1$, thứ tự mở rộng của Dijkstra tương đương với BFS, nhưng tốn thêm chi phí $O(\log |V|)$ cho mỗi thao tác heap.
-* **Độ phức tạp:** Thời gian $O((|V| + |E|)\log |V|)$; Không gian $O(|V|)$.
-
-### 3.5. Thuật toán A\* (A-Star)
-* **Nguyên lý:** Cải tiến từ Dijkstra bằng cách bổ sung hàm đánh giá ước lượng khoảng cách còn lại tới đích (*heuristic*). Mỗi đỉnh $n$ được ưu tiên theo tổng chi phí:
-  $$f(n) = g(n) + h(n)$$
-  Trong đó:
-  * $g(n)$: chi phí thực tế từ `start` đến $n$.
-  * $h(n)$: khoảng cách **Manhattan** từ $n$ đến `goal`, được tính bởi hàm `Solver.manhattan`:
-    $$h(n) = |r_n - r_{\text{goal}}| + |c_n - c_{\text{goal}}|$$
-* **Tính chất:** Với di chuyển 4 hướng (không đi chéo) và chi phí mỗi bước là $1$, khoảng cách Manhattan là một heuristic **chấp nhận được (admissible)** vì không bao giờ đánh giá quá chi phí thực tế ($h(n) \le h^*(n)$). Nhờ vậy, A\* **vừa đảm bảo tìm được đường đi ngắn nhất**, vừa hướng thẳng về phía đích nên giảm đáng kể số lượng ô phải duyệt.
-* **Độ phức tạp:** Thời gian trường hợp xấu nhất $O((|V| + |E|)\log |V|)$, nhưng trong thực tế nhanh hơn nhiều so với BFS và Dijkstra.
-
-### 3.6. Bảng tổng hợp so sánh lý thuyết
-
-| Thuật toán | Cấu trúc dữ liệu | Thông tin dẫn hướng | Tối ưu (Ngắn nhất) | Độ phức tạp thời gian |
-| :--- | :--- | :---: | :---: | :--- |
-| **BFS** | Queue (`deque`) | Không | Có | $O(V + E)$ |
-| **DFS** | Stack (`list`) | Không | Không | $O(V + E)$ |
-| **Dijkstra** | Min-Heap (`heapq`) | Không ($g(n)$) | Có | $O((V + E)\log V)$ |
-| **A\*** | Min-Heap (`heapq`) | Có ($g(n) + h(n)$) | Có | $O((V + E)\log V)$ |
+### 1.3. Phát biểu bài toán trạng thái đơn (4 thành phần – Chương 3)
+1. **Trạng thái đầu ($s_0$):** Tọa độ `Start` $= (r_s, c_s)$ trên lưới (kèm danh sách điểm trung gian `Checkpoints` $= [p_1, \dots, p_k]$).
+2. **Tập hành động & Hàm chuyển trạng thái $S(x)$:** Tại ô $x = (r, c)$, tác nhân di chuyển sang ô lân cận $y = (r + \Delta r, c + \Delta c)$ hợp lệ trong biên và không phải tường (`grid[y] != 1`). Với bước chéo ($\Delta r \neq 0, \Delta c \neq 0$), yêu cầu hai ô kề vuông góc $(r + \Delta r, c)$ và $(r, c + \Delta c)$ đều không phải tường (ngăn cắt góc).
+3. **Kiểm tra mục tiêu (*Goal test*):** Đạt trạng thái $x = \text{Goal}$ (khi có `Checkpoints`, giải thuật giải tuần tự từng chặng $s_0 \to p_1 \to \dots \to p_k \to \text{Goal}$).
+4. **Chi phí đường đi $c(x, a, y)$:**
+   $$c(x, a, y) = \text{step\_mult}(x, y) \times w(y), \quad \text{với } \text{step\_mult} = \begin{cases} 1.0 & \text{đi thẳng} \\ \sqrt{2} & \text{đi chéo} \end{cases}$$
+   trong đó $w(y) \in \{1, 3, 6\}$ là trọng số địa hình tại ô đích $y$.
 
 ---
 
-## CHƯƠNG 4. THIẾT KẾ HỆ THỐNG VÀ CÀI ĐẶT
+## CHƯƠNG 2. DỮ LIỆU & PHƯƠNG PHÁP THU THẬP / SINH DỮ LIỆU
+
+### 2.1. Mô tả dữ liệu sử dụng
+Đề tài không sử dụng tập dữ liệu tĩnh từ tệp ngoài, mà sử dụng **dữ liệu lưới 2D có trọng số** biểu diễn trực tiếp trong bộ nhớ (kích thước mặc định $25 \times 35 = 875$ ô):
+
+| Mã ô | Loại địa hình | Trọng số $w(y)$ | Ý nghĩa thực tế |
+| :---: | :--- | :---: | :--- |
+| `0` | Đường bằng (`TERRAIN_FREE`) | `1` | Mặt sàn sạch / đường thông thoáng |
+| `1` | Tường (`TERRAIN_WALL`) | $\infty$ | Vật cản không thể đi qua |
+| `2` | Cỏ / gồ ghề (`TERRAIN_ROUGH`) | `3` | Thảm mỏng / đường đông xe |
+| `3` | Bùn / kẹt xe (`TERRAIN_MUD`) | `6` | Thảm dày / đường ùn tắc nặng |
+
+### 2.2. Nguồn và Phương pháp sinh / thu thập dữ liệu
+* **Sinh tự động (Procedural Generation trong [maze.py](./maze.py)):**
+  * `generate_prim()`: Thuật toán Prim ngẫu nhiên tạo mê cung cây khung liên thông gồm `0` và `1`.
+  * `generate_weighted_terrain()`: Sinh bản đồ kịch bản thực tế có vùng cỏ (`x3`), vùng bùn (`x6`) và các khối tường tạo hành lang.
+  * `generate_empty()` / `generate_random(density=0.28)`: Lưới trống hoặc phân bố tường ngẫu nhiên.
+* **Thu thập dữ liệu tương tác (Interactive Input):** Người dùng click chuột trực tiếp để đặt `Start`, `Goal`, `Checkpoints` và vẽ thêm tường, cỏ, bùn bằng cọ vẽ.
+* **Đặc tả Đầu vào / Đầu ra (Input / Output):**
+  * *Input:* Ma trận `grid` ($R \times C$), `Start`, `Goal`, danh sách `Checkpoints`, chế độ `4/8 hướng` và thuật toán lựa chọn (`bfs`, `dfs`, `greedy`).
+  * *Output:* Thứ tự các ô đã duyệt (`visited_order`), cây truy vết (`parent`), đường đi kết quả (`path`), tổng chi phí (`total_cost`) và thời gian thực thi CPU (`time_ms`).
+
+---
+
+## CHƯƠNG 3. CƠ SỞ LÝ THUYẾT CÁC THUẬT TOÁN ĐÃ SỬ DỤNG
+
+### 3.1. Nhóm Tìm kiếm không có thông tin (Chương 3 – `L3-Tim-kiem-co-ban.pdf`)
+* **BFS (*Breadth-First Search*):** Sử dụng hàng đợi FIFO (`collections.deque`), phát triển các nút chưa xét theo từng lớp độ sâu $d$. Trên đồ thị không trọng số (hoặc trọng số bằng nhau), BFS đảm bảo tìm ra đường **ít bước nhảy nhất** (*hop-count optimal*), nhưng phải duyệt loang rộng ra xung quanh nên tốn nhiều nút.
+* **DFS (*Depth-First Search*):** Sử dụng ngăn xếp LIFO (`list`), đi sâu hết một nhánh trước khi quay lui. Cài đặt theo hướng *Graph Search* (dùng mảng đánh dấu `closed` tránh lặp vô hạn trên lưới có chu trình). DFS dùng ít bộ nhớ biên nhưng **không tối ưu** về độ dài đường đi.
+
+### 3.2. Nhóm Tìm kiếm có thông tin / Heuristic (Chương 4)
+* **Greedy Best-First Search (*GBFS*):** Sử dụng hàng đợi ưu tiên Min-Heap (`heapq`) sắp xếp nút theo hàm đánh giá $f(n) = h(n)$ — chỉ dựa vào ước lượng khoảng cách từ nút hiện tại $n$ đến `Goal`, ưu tiên mở rộng nút có vẻ gần đích nhất trước:
+  * **Chế độ 4 hướng — Khoảng cách Manhattan:** $h_{\text{M}}(n) = |r_n - r_g| + |c_n - c_g|$.
+  * **Chế độ 8 hướng — Khoảng cách Octile:** $h_{\text{O}}(n) = \max(\Delta r, \Delta c) + (\sqrt{2} - 1)\min(\Delta r, \Delta c)$.
+* **Đặc điểm:** Nhờ có thông tin heuristic dẫn hướng, Greedy bỏ qua các nhánh đi ngược hướng đích nên số nút mở rộng và thời gian chạy giảm mạnh so với BFS/DFS. Tuy nhiên, vì không cộng chi phí đã đi $g(n)$ và không xét trọng số địa hình, Greedy **không đảm bảo tìm ra đường có tổng chi phí nhỏ nhất** nếu bị bẫy tường hoặc đi qua vùng bùn.
+
+### 3.3. Bảng tổng hợp lý thuyết (với hệ số phân nhánh $b \le 4$ hoặc $8$)
+
+| Thuật toán | Cấu trúc biên (*Fringe*) | Hoàn chỉnh? | Tối ưu? | Thời gian | Không gian |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **BFS** | Queue FIFO (`deque`) | Có | Chỉ khi trọng số bằng nhau | $O(b^{d+1})$ | $O(b^{d+1})$ |
+| **DFS** *(Graph search)* | Stack LIFO (`list`) | Có (lưới hữu hạn) | Không | $O(b^m)$ | $O(b \cdot m)$ |
+| **Greedy (GBFS)** | Min-Heap theo $h(n)$ | Có (có `closed`/`seen`) | Không | $O(b^m)$ | $O(b^m)$ |
+
+---
+
+## CHƯƠNG 4. KẾT QUẢ CÀI ĐẶT & PHÂN TÍCH MÃ NGUỒN
 
 ### 4.1. Kiến trúc hệ thống
-Hệ thống được tổ chức theo mô hình tách biệt rõ ràng giữa **Dữ liệu (`Maze`)**, **Giải thuật (`Solver`)** và **Hiển thị (`GUI`)**:
+Dự án được tổ chức thành 3 module độc lập, tách biệt dữ liệu – giải thuật – giao diện:
 
 ```mermaid
 flowchart LR
-    M["maze.py (Maze)\nSinh lưới, tường, Start/Goal"] --> G["main.py (GUI)\nPygame, hiệu ứng, thống kê"]
-    G --> S["solver.py (Solver)\nBFS, DFS, Dijkstra, A*"]
-    S -->|"Generator (yield từng bước) / Batch"| G
+    M["maze.py (Maze)\nLưới trọng số, tường, Checkpoints"] --> G["main.py (GUI)\nPygame, cọ vẽ, Panel 3 thuật toán"]
+    G --> S["solver.py (Solver)\nBFS, DFS, Greedy (GBFS)"]
+    S -->|"Batch / Generator + Total Cost"| G
 ```
 
-### 4.2. Chi tiết các module
-1. **[maze.py](./maze.py) (`class Maze`):**
-   * Khởi tạo lưới mặc định `rows=25, cols=35` và tự động gọi `generate_prim()`.
-   * Cung cấp các phương thức `is_in_bounds`, `is_valid_cell`, `set_start`, `set_goal`, `toggle_wall`, `generate_empty`, `generate_random`, `generate_prim`.
-2. **[solver.py](./solver.py) (`class Solver`):**
-   * Cung cấp hàm hợp nhất `solve(start, goal, mode, as_generator)`:
-     * Khi `as_generator=True`: Trả về generator (`solve_bfs_generator`, `solve_dfs_generator`, `solve_dijkstra_generator`, `solve_astar_generator`), mỗi bước `yield` ra ô đang xét và trả về dictionary thống kê (`visited_order`, `parent`, `path`, `visited_count`, `time_ms`) khi kết thúc (`StopIteration.value`).
-     * Khi `as_generator=False`: Chạy batch (`run_bfs`, `run_dfs`, `run_dijkstra`, `run_astar`) trả về `(visited_order, parent, path)`.
-3. **[main.py](./main.py) (`class GUI`):**
-   * Vẽ lưới 60 FPS với `pygame.time.Clock()`, hỗ trợ co giãn cửa sổ (`VIDEORESIZE`) và tự động cập nhật `CELL_SIZE`.
-   * Cài đặt các hàm hiệu ứng hình ảnh (`ease_out`, `blend`, `apply_brightness`, `random_wave`, `update_path_reveal`) và hiển thị icon emoji (`🤖`, `🎯`, `🔵`, `⭐`, `🧱`, `🌳`, `🏠`, `🚧`, `🏢`).
+### 4.2. Các kỹ thuật cài đặt trọng tâm (phục vụ hỏi đáp code)
+1. **Lưới 1 chiều đệm viền sentinel (`_run_core` trong [solver.py](./solver.py)):** Ma trận $R \times C$ được trải phẳng thành mảng `bytearray` kích thước $(R+2)\times(C+2)$ có viền tường `1` bao quanh. Nhờ đó vòng lặp duyệt 4 hoặc 8 hàng xóm không cần kiểm tra biên, đồng thời `closed` và `seen` là `bytearray` truy xuất $O(1)$.
+2. **Ngăn cắt góc khi đi chéo (`allow_diagonal=True`):** Khi chuyển động chéo $(\Delta r, \Delta c)$ với $\Delta r, \Delta c \in \{-1, 1\}$, thuật toán kiểm tra đồng thời `flat[cur + a] != 1 and flat[cur + b] != 1` (hai ô cạnh kề) để không đi xuyên kẽ hai ô tường chéo nhau.
+3. **Đa điểm trung gian (`_run_waypoints`):** Nối tuần tự từng chặng $[s_0, p_1, \dots, p_k, \text{Goal}]$, gộp `visited_order` theo thứ tự xuất hiện đầu tiên không trùng lặp và trả về đường đi rỗng nếu có chặng bị chặn.
+4. **Hợp nhất Generator & Batch:** `_run_core` chạy 1 lần đo thời gian CPU thuần (`time.perf_counter()`, không tính độ trễ khung hình 60 FPS), sau đó `_as_gen` dùng `yield from visited_order` để vẽ hoạt ảnh.
+5. **Tối ưu giao diện Pygame ([main.py](./main.py)):** Cache bề mặt bản đồ tĩnh (`_static_maze_surf`), cache emoji, cache bảng thống kê (`_panel_surf`) và nướng các ô hết animation vào `_overlay_surf`.
+6. **Kiểm thử tự động ([test_maze_solver_gui.py](./tests/test_maze_solver_gui.py)):** Gồm **80 test case** `pytest` kiểm tra bất biến cây khung Prim, tính hoàn chỉnh, chặn cắt góc, đa điểm trung gian, hành vi Greedy (kể cả bẫy ngõ cụt) và thao tác GUI.
 
 ### 4.3. Bảng điều khiển tương tác trong ứng dụng
-
-| Phím / Thao tác | Chức năng |
-| :--- | :--- |
-| **Chuột trái** | Đặt hoặc xóa tường tại ô được chọn |
-| **`S` + Chuột trái** | Đặt điểm xuất phát (`Start`) |
-| **`G` + Chuột trái** | Đặt điểm đích (`Goal`) |
-| **`1` / `2` / `3` / `4`** | Chọn thuật toán: `BFS` / `DFS` / `Dijkstra` / `A*` |
-| **`Space`** | Bắt đầu chạy thuật toán tìm đường |
-| **`B`** | Chuyển đổi qua lại giữa chế độ `GENERATOR` (hoạt ảnh) và `BATCH` (tức thì) |
-| **`W`** | Bật / Tắt hiển thị icon vật thể trên tường |
-| **`R`** | Tạo mê cung mới và đặt lại toàn bộ trạng thái |
+* **`1` – `3`:** Chọn thuật toán (`1: BFS`, `2: DFS`, `3: Greedy (GBFS)`).
+* **`Space`:** Chạy thuật toán | **`8`:** Bật/tắt đi chéo 8 hướng | **`B`:** Đổi `Generator` / `Batch` | **`C`:** Đổi màu đường Batch.
+* **`S` / `G` / `P` + Click:** Đặt `Start`, `Goal`, `Checkpoint` | **`X`:** Xóa hết `Checkpoint`.
+* **Click chuột trái:** Vẽ theo cọ | **`T`:** Đổi cọ (`Tường` / `Cỏ x3` / `Bùn x6` / `Đường x1`) | **`M`:** Đổi bản đồ (`PRIM` / `WEIGHTED` / `EMPTY`) | **`R`:** Tạo mới.
 
 ---
 
-## CHƯƠNG 5. KẾT QUẢ THỰC NGHIỆM VÀ PHÂN TÍCH
+## CHƯƠNG 5. KẾT QUẢ THỰC NGHIỆM & PHÂN TÍCH SO SÁNH
 
-### 5.1. Kịch bản kiểm thử
-Để đánh giá khách quan hiệu năng thuần túy của 4 thuật toán (không tính độ trễ vẽ khung hình của giao diện), tiến hành chạy `Solver.solve(..., as_generator=False)` trên cùng một bản đồ `Maze(25, 35)` sinh bởi `generate_prim()` với `random.seed(42)`:
-* **Tổng số ô:** $25 \times 35 = 875$ ô (gồm `540` ô đường đi và `335` ô tường).
-* **Điểm đầu – cuối:** `Start = (0, 0)`, `Goal = (24, 34)`.
+### 5.1. Số liệu đo đạc trên bản đồ địa hình ($25 \times 35$) và mê cung Prim
+* **Kịch bản A (Địa hình, không Checkpoint):** `Start = (12, 2)` $\to$ `Goal = (12, 32)`
+* **Kịch bản B (Địa hình, có 1 Checkpoint — demo khởi động):** `(12, 2)` $\to$ `CP(6, 16)` $\to$ `(12, 32)`
+* **Kịch bản C (Mê cung Prim chuẩn, `seed=42`):** `(0, 0)` $\to$ `(24, 33)` (`537` ô trống)
 
-### 5.2. Kết quả đo đạc
+| Kịch bản | Chế độ | Thuật toán | Ô đã duyệt (`visited`) | Số bước (`path_len`) | Tổng chi phí (`cost`) | Thời gian (Batch) |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **A (Địa hình)** | 4 hướng | `BFS` | `653` | **`31`** | `102.00` | `0.223 ms` |
+| **A (Địa hình)** | 4 hướng | `DFS` | `761` | `687` | `1314.00` | `0.342 ms` |
+| **A (Địa hình)** | 4 hướng | `GREEDY` | **`31`** | **`31`** | `102.00` | **`0.078 ms`** |
+| **A (Địa hình)** | 8 hướng | `BFS` | `783` | **`31`** | `102.00` | `0.530 ms` |
+| **A (Địa hình)** | 8 hướng | `DFS` | `761` | `687` | `1314.00` | `0.732 ms` |
+| **A (Địa hình)** | 8 hướng | `GREEDY` | **`31`** | **`31`** | `102.00` | **`0.050 ms`** |
+| **B (Có CP `(6,16)`)** | 4 hướng | `BFS` | `740` | **`43`** | `120.00` | `0.473 ms` |
+| **B (Có CP `(6,16)`)** | 4 hướng | `DFS` | `782` | `733` | `1456.00` | `0.694 ms` |
+| **B (Có CP `(6,16)`)** | 4 hướng | `GREEDY` | **`43`** | **`43`** | **`82.00`** | **`0.061 ms`** |
+| **B (Có CP `(6,16)`)** | 8 hướng | `BFS` | `788` | **`33`** | **`93.84`** | `0.868 ms` |
+| **B (Có CP `(6,16)`)** | 8 hướng | `GREEDY` | **`33`** | **`33`** | `104.08` | **`0.071 ms`** |
+| **C (Prim `seed=42`)** | 4 hướng | `BFS` | `496` | `66` | `65.00` | `0.172 ms` |
+| **C (Prim `seed=42`)** | 4 hướng | `DFS` | `409` | `66` | `65.00` | `0.183 ms` |
+| **C (Prim `seed=42`)** | 4 hướng | `GREEDY` | **`142`** | `66` | `65.00` | **`0.089 ms`** |
 
-| Thuật toán | Số ô đã duyệt (`visited_count`) | Tỉ lệ ô trống phải duyệt | Độ dài đường đi (`path_len`) | Thời gian thực thi |
-| :--- | :---: | :---: | :---: | :---: |
-| **BFS** | `477` | `88.3%` | `69` | `0.400 ms` |
-| **DFS** | `525` | `97.2%` | `69` | `0.493 ms` |
-| **DIJKSTRA** | `477` | `88.3%` | `69` | `0.521 ms` |
-| **ASTAR (A\*)** | **`150`** | **`27.8%`** | `69` | **`0.190 ms`** |
-
-### 5.3. Phân tích kết quả
-1. **Tính tối ưu về độ dài đường đi:** Cả **BFS**, **Dijkstra** và **A\*** đều tìm ra đường đi ngắn nhất có độ dài **`69` ô**. Trong mê cung sinh bởi thuật toán Prim (cấu trúc gần như cây, ít chu trình), **DFS** cũng cho ra độ dài `69` vì gần như chỉ có duy nhất một đường nối giữa `Start` và `Goal`; tuy nhiên khi bản đồ có nhiều khoảng trống hoặc nhiều đường rẽ, DFS sẽ không còn giữ được tính tối ưu này.
-2. **Sự tương đồng giữa BFS và Dijkstra trên lưới không trọng số:** Cả hai đều duyệt đúng **`477` ô**. Lý do là mọi cạnh đều có chi phí bằng `1`, nên hàng đợi ưu tiên của Dijkstra mở rộng các ô theo đúng thứ tự khoảng cách tăng dần giống hệt hàng đợi FIFO của BFS. Tuy nhiên, BFS chạy nhanh hơn (`0.400 ms` so với `0.521 ms`) do thao tác trên `deque` có độ phức tạp $O(1)$ thay vì $O(\log V)$ trên `heapq`.
-3. **Hạn chế của DFS:** DFS duyệt tới **`525` ô** (`97.2%` số ô trống của mê cung) trước khi chạm đích, do đặc thù đi sâu vào các nhánh cụt không liên quan đến hướng của `Goal`.
-4. **Hiệu quả vượt trội của A\*:** Nhờ hàm heuristic Manhattan định hướng trực tiếp về `(24, 34)`, A\* chỉ cần mở rộng **`150` ô** — giảm **`68.6%`** số ô duyệt so với BFS/Dijkstra và giảm **`71.4%`** so với DFS, đồng thời đạt thời gian thực thi nhanh nhất (**`0.190 ms`**) mà vẫn đảm bảo đường đi ngắn nhất.
+### 5.2. Phân tích kết quả thực nghiệm
+1. **Tác dụng dẫn hướng của Heuristic trong `Greedy`:** Ở kịch bản A và B (4 hướng), `Greedy` chỉ cần mở rộng đúng `31` và `43` ô (bằng đúng độ dài đường đi, gần như không đi lạc) trong `0.06–0.08 ms` — **giảm 94%–95% số ô phải duyệt** và **nhanh hơn ~3x–7.7x** so với `BFS` (`653` và `740` ô). Trên mê cung Prim (kịch bản C), `Greedy` cũng giảm **71.4%** số ô duyệt (`142` so với `496` của `BFS`).
+2. **Nhược điểm của Tìm kiếm mù (`BFS`, `DFS`):** `BFS` phải loang gần hết bản đồ trống mới tới đích; `DFS` trên bản đồ có nhiều khoảng trống đi lòng vòng tới `687–733` bước (`cost = 1314–1456`), kém xa `BFS` và `Greedy`.
+3. **Giới hạn khi không có $g(n)$:** Vì cả `BFS` lẫn `Greedy` không tích lũy trọng số đường đi $g(n)$, ở kịch bản B 8 hướng dù đi chéo ngắn hơn (`33` bước), `Greedy` lại chọn nhánh đi qua vùng bùn (`cost = 104.08` so với `93.84` của `BFS`) — minh họa rõ ràng lý do lý thuyết khẳng định **Greedy không tối ưu về chi phí**.
 
 ---
 
-## CHƯƠNG 6. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+## CHƯƠNG 6. LIÊN HỆ AI HIỆN ĐẠI, ĐẠO ĐỨC AI & KẾT LUẬN
 
-### 6.1. Kết luận
-Mini Project đã hoàn thành đầy đủ các mục tiêu đề ra: xây dựng thành công ứng dụng trực quan hóa tìm đường trong mê cung với 4 thuật toán kinh điển (**BFS, DFS, Dijkstra, A\***), kết hợp sinh mê cung tự động bằng **Prim** và giao diện tương tác thời gian thực bằng **Pygame**. Kết quả thực nghiệm trên mã nguồn cho thấy sự phù hợp hoàn toàn với lý thuyết CTDL&GT: **A\*** là thuật toán cân bằng tốt nhất giữa tốc độ, số lượng ô phải khảo sát và tính tối ưu đường đi trên lưới 2D.
+### 6.1. Liên hệ công nghệ AI hiện đại
+Các chiến lược tìm kiếm nền tảng (`BFS`, `DFS`, `Greedy Best-First Search`) là bước khởi đầu của lập kế hoạch hành động (*Automated Planning*) trong **điều hướng robot**, **NPC trong game** và **tìm đường bản đồ**. Trong AI hiện đại, hàm heuristic thủ công có thể kết hợp với mạng học sâu (*Learned Heuristic*) để định hướng nhanh trong không gian trạng thái khổng lồ.
 
-### 6.2. Hướng phát triển
-* **Hỗ trợ bản đồ có trọng số:** Cho phép đặt các loại địa hình có chi phí đi qua khác nhau (ví dụ: đường nhựa = `1`, bãi lầy = `5`) để làm nổi bật sự khác biệt giữa BFS (không xét trọng số) và Dijkstra/A\*.
-* **Mở rộng di chuyển 8 hướng:** Cho phép đi chéo với chi phí $\sqrt{2}$ và bổ sung hàm heuristic Euclidean hoặc Octile.
-* **Lưu và nạp bản đồ:** Hỗ trợ xuất/nhập ma trận mê cung ra file JSON hoặc CSV để tái sử dụng các kịch bản kiểm thử cố định.
+### 6.2. Các vấn đề đạo đức & an toàn AI liên quan
+* **An toàn khi ước lượng sai (*Heuristic Trap*):** Nếu dùng chiến lược tham lam hoàn toàn theo heuristic mà thiếu kiểm soát rủi ro/chi phí thực, tác nhân có thể lao vào vùng nguy hiểm hoặc đi vào ngõ cụt tốn năng lượng.
+* **Tính minh bạch (*Explainability*):** Các thuật toán tìm kiếm cổ điển giải thích được rõ ràng lý do chọn từng ô qua cây `parent` và hàm khoảng cách $h(n)$.
+
+### 6.3. Kết luận & Hướng phát triển
+Mini Project đã hoàn thành đầy đủ yêu cầu của học phần `CSE3050` với 3 thuật toán **BFS, DFS, Greedy (GBFS)** trên bài toán đa địa hình, 8 hướng và đa điểm trung gian, đạt `80/80` kiểm thử tự động. Hướng mở rộng tiếp theo là bổ sung các thuật toán xét chi phí tích lũy $g(n)$ như **UCS** và **A\*** để tìm đường có tổng chi phí địa hình nhỏ nhất tuyệt đối.
+
+---
+
+## PHỤ LỤC A. MỨC ĐỘ ĐÓNG GÓP CỦA CÁC THÀNH VIÊN
+
+| STT | Họ và tên | MSSV | Nhiệm vụ đảm nhận | Mức độ đóng góp |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | *(Thành viên 1)* | `...` | Mô hình hóa PEAS, cài đặt `Maze` & `Solver` (BFS, DFS, Greedy) | `...%` |
+| 2 | *(Thành viên 2)* | `...` | Giao diện Pygame, trực quan hóa đa địa hình, tối ưu hiệu năng | `...%` |
+| 3 | *(Thành viên 3)* | `...` | Thiết kế bộ test `pytest`, chạy thực nghiệm, tổng hợp báo cáo & slide | `...%` |
+
+## TÀI LIỆU THAM KHẢO
+1. Slide bài giảng học phần Trí tuệ nhân tạo (`L1-Gioi-thieu.pdf`, `L2-Tac-tu.pdf`, `L3-Tim-kiem-co-ban.pdf`) và Đề cương chi tiết `CSE3050`, Trường Đại học Việt Nhật – ĐHQGHN.
+2. S. Russell, P. Norvig. *Artificial Intelligence: A Modern Approach* (3rd / 4th Edition). Pearson.
+3. Đinh Mạnh Tường. *Trí tuệ nhân tạo – Cách tiếp cận hiện đại*. NXB Khoa học và Kỹ thuật, 2024.

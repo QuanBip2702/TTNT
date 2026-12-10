@@ -5,5 +5,6 @@ __pycache__/
 .ruff_cache/
 .venv/
 
-# OS / editor noise
+# OS / editor / archives
 .DS_Store
+*.zip
